@@ -6,10 +6,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_compile_options(-Wall -Wextra -Wpedantic)
 
-add_library(date_set date.cpp date_set.cpp)
+add_library(geo_set geo_coordinate.cpp geo_set.cpp)
 
 add_executable(lab3 main.cpp)
-target_link_libraries(lab3 date_set)
+target_link_libraries(lab3 geo_set)
 
 include(FetchContent)
 FetchContent_Declare(
@@ -21,7 +21,7 @@ FetchContent_MakeAvailable(googletest)
 
 enable_testing()
 add_executable(lab3_tests tests.cpp)
-target_link_libraries(lab3_tests date_set GTest::gtest_main)
+target_link_libraries(lab3_tests geo_set GTest::gtest_main)
 
 include(GoogleTest)
 gtest_discover_tests(lab3_tests)

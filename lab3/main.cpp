@@ -1,42 +1,40 @@
 #include <iostream>
-#include "date_set.h"
+#include "geo_set.h"
 
 int main() {
-    DateSet a;
-    a.add(Date(15, 3, 2024));
-    a.add(Date(1, 1, 2024));
-    a.add(Date(29, 2, 2024));
-    a += Date(10, 10, 2023);
+    GeoCoordinateSet a;
+    a.add(GeoCoordinate(55.75, 37.62));
+    a.add(GeoCoordinate(59.94, 30.31));
+    a.add(GeoCoordinate(-33.87, 151.21));
+    a += GeoCoordinate(55.75, 30.0);
 
     std::cout << "A = " << a << std::endl;
-    std::cout << "add 30.02.2024: " << a.add(Date(30, 2, 2024)) << std::endl;
-    std::cout << "add 01.01.2024 again: " << a.add(Date(1, 1, 2024)) << std::endl;
+    std::cout << "add (100, 0): " << a.add(GeoCoordinate(100.0, 0.0)) << std::endl;
+    std::cout << "add (55.75, 37.62) again: " << a.add(GeoCoordinate(55.75, 37.62)) << std::endl;
 
-    DateSet b;
-    b += Date(1, 1, 2024);
-    b += Date(31, 12, 2024);
-    b += Date(10, 10, 2023);
+    GeoCoordinateSet b;
+    b += GeoCoordinate(55.75, 37.62);
+    b += GeoCoordinate(40.71, -74.01);
+    b += GeoCoordinate(-33.87, 151.21);
     std::cout << "B = " << b << std::endl;
 
     std::cout << "A | B = " << (a | b) << std::endl;
     std::cout << "A & B = " << (a & b) << std::endl;
     std::cout << "A - B = " << (a - b) << std::endl;
-    std::cout << "A contains 29.02.2024: " << a(Date(29, 2, 2024)) << std::endl;
+    std::cout << "A contains (59.94, 30.31): " << a(GeoCoordinate(59.94, 30.31)) << std::endl;
+    std::cout << "(A & B) <= A: " << ((a & b) <= a) << std::endl;
+    std::cout << "B <= A: " << (b <= a) << std::endl;
 
-    a -= Date(15, 3, 2024);
+    a -= GeoCoordinate(59.94, 30.31);
     std::cout << "A after remove = " << a << std::endl;
     std::cout << "A == B: " << (a == b) << std::endl;
 
-    std::cout << "Введите даты (день месяц год), 0 0 0 для конца:" << std::endl;
-    DateSet input;
-    int d = 0;
-    int m = 0;
-    int y = 0;
-    while (std::cin >> d >> m >> y) {
-        if (d == 0 && m == 0 && y == 0) {
-            break;
-        }
-        if (!input.add(Date(d, m, y))) {
+    std::cout << "Введите координаты (широта долгота), любая буква для конца:" << std::endl;
+    GeoCoordinateSet input;
+    double lat = 0.0;
+    double lon = 0.0;
+    while (std::cin >> lat >> lon) {
+        if (!input.add(GeoCoordinate(lat, lon))) {
             std::cout << "не добавлена (некорректная или повтор)" << std::endl;
         }
     }
