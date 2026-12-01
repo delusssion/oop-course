@@ -1,14 +1,14 @@
-#include "body_collection.h"
+#include "polygon_collection.h"
 #include <stdexcept>
 #include <utility>
 
-BodyCollection::BodyCollection() : data_(nullptr), size_(0), capacity_(0) {}
+PolygonCollection::PolygonCollection() : data_(nullptr), size_(0), capacity_(0) {}
 
-BodyCollection::BodyCollection(const BodyCollection& other) : data_(nullptr), size_(0), capacity_(0) {
+PolygonCollection::PolygonCollection(const PolygonCollection& other) : data_(nullptr), size_(0), capacity_(0) {
     if (other.size_ == 0) {
         return;
     }
-    data_ = new CelestialBody*[other.size_];
+    data_ = new Polygon*[other.size_];
     capacity_ = other.size_;
     for (std::size_t i = 0; i < other.size_; i++) {
         data_[i] = other.data_[i]->clone();
@@ -16,22 +16,22 @@ BodyCollection::BodyCollection(const BodyCollection& other) : data_(nullptr), si
     }
 }
 
-BodyCollection::BodyCollection(BodyCollection&& other) noexcept
+PolygonCollection::PolygonCollection(PolygonCollection&& other) noexcept
     : data_(other.data_), size_(other.size_), capacity_(other.capacity_) {
     other.data_ = nullptr;
     other.size_ = 0;
     other.capacity_ = 0;
 }
 
-BodyCollection& BodyCollection::operator=(const BodyCollection& other) {
+PolygonCollection& PolygonCollection::operator=(const PolygonCollection& other) {
     if (this != &other) {
-        BodyCollection tmp(other);
+        PolygonCollection tmp(other);
         swap(tmp);
     }
     return *this;
 }
 
-BodyCollection& BodyCollection::operator=(BodyCollection&& other) noexcept {
+PolygonCollection& PolygonCollection::operator=(PolygonCollection&& other) noexcept {
     if (this != &other) {
         clear();
         delete[] data_;
@@ -45,19 +45,19 @@ BodyCollection& BodyCollection::operator=(BodyCollection&& other) noexcept {
     return *this;
 }
 
-BodyCollection::~BodyCollection() {
+PolygonCollection::~PolygonCollection() {
     clear();
     delete[] data_;
 }
 
-void BodyCollection::swap(BodyCollection& other) noexcept {
+void PolygonCollection::swap(PolygonCollection& other) noexcept {
     std::swap(data_, other.data_);
     std::swap(size_, other.size_);
     std::swap(capacity_, other.capacity_);
 }
 
-void BodyCollection::add(CelestialBody* body) {
-    if (body == nullptr) {
+void PolygonCollection::add(Polygon* polygon) {
+    if (polygon == nullptr) {
         return;
     }
     if (size_ == capacity_) {
@@ -65,7 +65,7 @@ void BodyCollection::add(CelestialBody* body) {
         if (capacity_ == 0) {
             new_capacity = 4;
         }
-        CelestialBody** new_data = new CelestialBody*[new_capacity];
+        Polygon** new_data = new Polygon*[new_capacity];
         for (std::size_t i = 0; i < size_; i++) {
             new_data[i] = data_[i];
         }
@@ -73,11 +73,11 @@ void BodyCollection::add(CelestialBody* body) {
         data_ = new_data;
         capacity_ = new_capacity;
     }
-    data_[size_] = body;
+    data_[size_] = polygon;
     size_++;
 }
 
-bool BodyCollection::remove(std::size_t index) {
+bool PolygonCollection::remove(std::size_t index) {
     if (index >= size_) {
         return false;
     }
@@ -89,7 +89,7 @@ bool BodyCollection::remove(std::size_t index) {
     return true;
 }
 
-void BodyCollection::clear() {
+void PolygonCollection::clear() {
     for (std::size_t i = 0; i < size_; i++) {
         delete data_[i];
         data_[i] = nullptr;
@@ -97,29 +97,29 @@ void BodyCollection::clear() {
     size_ = 0;
 }
 
-std::size_t BodyCollection::size() const {
+std::size_t PolygonCollection::size() const {
     return size_;
 }
 
-bool BodyCollection::empty() const {
+bool PolygonCollection::empty() const {
     return size_ == 0;
 }
 
-CelestialBody& BodyCollection::operator[](std::size_t index) {
+Polygon& PolygonCollection::operator[](std::size_t index) {
     if (index >= size_) {
-        throw std::out_of_range("BodyCollection index out of range");
+        throw std::out_of_range("PolygonCollection index out of range");
     }
     return *data_[index];
 }
 
-const CelestialBody& BodyCollection::operator[](std::size_t index) const {
+const Polygon& PolygonCollection::operator[](std::size_t index) const {
     if (index >= size_) {
-        throw std::out_of_range("BodyCollection index out of range");
+        throw std::out_of_range("PolygonCollection index out of range");
     }
     return *data_[index];
 }
 
-double BodyCollection::totalMetric() const {
+double PolygonCollection::totalMetric() const {
     double sum = 0;
     for (std::size_t i = 0; i < size_; i++) {
         sum += data_[i]->metric();
@@ -127,7 +127,7 @@ double BodyCollection::totalMetric() const {
     return sum;
 }
 
-void BodyCollection::printAll(std::ostream& out) const {
+void PolygonCollection::printAll(std::ostream& out) const {
     for (std::size_t i = 0; i < size_; i++) {
         out << i << ") " << *data_[i] << std::endl;
     }

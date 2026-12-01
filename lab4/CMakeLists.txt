@@ -12,16 +12,16 @@ if(USE_SANITIZERS)
     add_link_options(-fsanitize=address,undefined)
 endif()
 
-add_library(bodies
-    celestial_body.cpp
-    star.cpp
-    planet.cpp
-    moon.cpp
-    body_collection.cpp
+add_library(polygons
+    polygon.cpp
+    triangle.cpp
+    square.cpp
+    pentagon.cpp
+    polygon_collection.cpp
 )
 
 add_executable(lab4 main.cpp)
-target_link_libraries(lab4 bodies)
+target_link_libraries(lab4 polygons)
 
 include(FetchContent)
 FetchContent_Declare(
@@ -33,7 +33,7 @@ FetchContent_MakeAvailable(googletest)
 
 enable_testing()
 add_executable(lab4_tests tests.cpp)
-target_link_libraries(lab4_tests bodies GTest::gtest_main)
+target_link_libraries(lab4_tests polygons GTest::gtest_main)
 
 include(GoogleTest)
 gtest_discover_tests(lab4_tests)

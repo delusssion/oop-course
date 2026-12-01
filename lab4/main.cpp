@@ -1,22 +1,22 @@
 #include <iostream>
 #include <limits>
-#include "body_collection.h"
-#include "moon.h"
-#include "planet.h"
-#include "star.h"
+#include "pentagon.h"
+#include "polygon_collection.h"
+#include "square.h"
+#include "triangle.h"
 
-void show_details(const CelestialBody& body) {
-    const Star* star = dynamic_cast<const Star*>(&body);
-    if (star != nullptr) {
-        std::cout << "   спектральный класс: " << star->stellarClass() << std::endl;
+void show_details(const Polygon& polygon) {
+    const Triangle* triangle = dynamic_cast<const Triangle*>(&polygon);
+    if (triangle != nullptr) {
+        std::cout << "   равносторонний: " << (triangle->isEquilateral() ? "да" : "нет") << std::endl;
     }
-    const Planet* planet = dynamic_cast<const Planet*>(&body);
-    if (planet != nullptr) {
-        std::cout << "   обитаемая: " << (planet->isHabitable() ? "да" : "нет") << std::endl;
+    const Square* square = dynamic_cast<const Square*>(&polygon);
+    if (square != nullptr) {
+        std::cout << "   сторона: " << square->side() << std::endl;
     }
-    const Moon* moon = dynamic_cast<const Moon*>(&body);
-    if (moon != nullptr) {
-        std::cout << "   приливной захват: " << (moon->tidallyLocked() ? "да" : "нет") << std::endl;
+    const Pentagon* pentagon = dynamic_cast<const Pentagon*>(&polygon);
+    if (pentagon != nullptr) {
+        std::cout << "   правильный: " << (pentagon->isRegular() ? "да" : "нет") << std::endl;
     }
 }
 
@@ -26,19 +26,20 @@ void clear_input() {
 }
 
 int main() {
-    BodyCollection bodies;
-    bodies.add(new Star(1.989e30, 6.957e8, 5778));
-    bodies.add(new Planet(5.972e24, 6.371e6, 288));
-    bodies.add(new Moon(7.342e22, 1.737e6, 2360591.5, 2360591.5));
+    PolygonCollection polygons;
+    polygons.add(new Triangle(Point{0, 0}, Point{4, 0}, Point{2, 3}));
+    polygons.add(new Square(Point{0, 0}, Point{2, 0}, Point{2, 2}, Point{0, 2}));
+    polygons.add(new Pentagon());
 
     while (true) {
         std::cout << std::endl;
-        std::cout << "1. Добавить звезду (M R T)" << std::endl;
-        std::cout << "2. Добавить планету (M R T)" << std::endl;
-        std::cout << "3. Добавить спутник (M R T_orbit T_rot)" << std::endl;
-        std::cout << "4. Показать все тела" << std::endl;
-        std::cout << "5. Суммарная метрика" << std::endl;
-        std::cout << "6. Удалить тело по номеру" << std::endl;
+        std::cout << "1. Добавить треугольник (3 пары x y)" << std::endl;
+        std::cout << "2. Добавить квадрат (4 пары x y по порядку обхода)" << std::endl;
+        std::cout << "3. Добавить пятиугольник (5 пар x y по порядку обхода)" << std::endl;
+        std::cout << "4. Показать все фигуры" << std::endl;
+        std::cout << "5. Суммарная площадь" << std::endl;
+        std::cout << "6. Периметры фигур" << std::endl;
+        std::cout << "7. Удалить фигуру по номеру" << std::endl;
         std::cout << "0. Выход" << std::endl;
         std::cout << "> ";
 
@@ -55,40 +56,45 @@ int main() {
         if (choice == 0) {
             break;
         } else if (choice >= 1 && choice <= 3) {
-            CelestialBody* body = nullptr;
+            Polygon* polygon = nullptr;
             if (choice == 1) {
-                body = new Star();
+                polygon = new Triangle();
             } else if (choice == 2) {
-                body = new Planet();
+                polygon = new Square();
             } else {
-                body = new Moon();
+                polygon = new Pentagon();
             }
-            std::cout << "Введите параметры: ";
-            if (std::cin >> *body) {
-                bodies.add(body);
-                std::cout << "Добавлено: " << *body << std::endl;
+            std::cout << "Введите координаты вершин: ";
+            if (std::cin >> *polygon) {
+                polygons.add(polygon);
+                std::cout << "Добавлено: " << *polygon << std::endl;
             } else {
-                delete body;
+                delete polygon;
                 clear_input();
-                std::cout << "Некорректные данные (все значения должны быть > 0)" << std::endl;
+                std::cout << "Некорректные данные (фигура вырождена или не подходит под свой тип)" << std::endl;
             }
         } else if (choice == 4) {
-            if (bodies.empty()) {
+            if (polygons.empty()) {
                 std::cout << "Коллекция пуста" << std::endl;
             }
-            for (std::size_t i = 0; i < bodies.size(); i++) {
-                std::cout << i << ") " << bodies[i] << std::endl;
-                show_details(bodies[i]);
+            for (std::size_t i = 0; i < polygons.size(); i++) {
+                std::cout << i << ") " << polygons[i] << std::endl;
+                show_details(polygons[i]);
             }
         } else if (choice == 5) {
-            std::cout << "Сумма g = " << bodies.totalMetric() << " m/s^2" << std::endl;
+            std::cout << "Суммарная площадь = " << polygons.totalMetric() << std::endl;
         } else if (choice == 6) {
+            for (std::size_t i = 0; i < polygons.size(); i++) {
+                std::cout << i << ") " << polygons[i].name() << ": периметр = "
+                          << polygons[i].perimeter() << std::endl;
+            }
+        } else if (choice == 7) {
             std::size_t index = 0;
             std::cout << "Номер: ";
             if (!(std::cin >> index)) {
                 clear_input();
                 std::cout << "Ошибка ввода" << std::endl;
-            } else if (bodies.remove(index)) {
+            } else if (polygons.remove(index)) {
                 std::cout << "Удалено" << std::endl;
             } else {
                 std::cout << "Нет такого номера" << std::endl;
