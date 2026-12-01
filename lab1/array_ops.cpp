@@ -74,18 +74,13 @@ void array_print(const int* arr, std::size_t size) {
     std::cout << "] (size = " << size << ")" << std::endl;
 }
 
-void array_gnome_sort(int* arr, std::size_t size) {
-    std::size_t i = 0;
-    while (i < size) {
-        if (i == 0 || arr[i - 1] <= arr[i]) {
-            i++;
-        } else {
-            int tmp = arr[i];
-            arr[i] = arr[i - 1];
-            arr[i - 1] = tmp;
-            i--;
+bool array_is_sorted(const int* arr, std::size_t size) {
+    for (std::size_t i = 1; i < size; i++) {
+        if (arr[i - 1] > arr[i]) {
+            return false;
         }
     }
+    return true;
 }
 
 bool array_binary_search(const int* arr, std::size_t size, int target, std::size_t& out_index) {
@@ -106,15 +101,31 @@ bool array_binary_search(const int* arr, std::size_t size, int target, std::size
     return false;
 }
 
-std::size_t array_remove_all(int* arr, std::size_t& size, int value) {
-    std::size_t write = 0;
-    for (std::size_t read = 0; read < size; read++) {
-        if (arr[read] != value) {
-            arr[write] = arr[read];
-            write++;
+int* array_merge(const int* a, std::size_t na, const int* b, std::size_t nb, std::size_t& out_size) {
+    out_size = na + nb;
+    int* result = array_create(out_size);
+    std::size_t i = 0;
+    std::size_t j = 0;
+    std::size_t k = 0;
+    while (i < na && j < nb) {
+        if (a[i] <= b[j]) {
+            result[k] = a[i];
+            i++;
+        } else {
+            result[k] = b[j];
+            j++;
         }
+        k++;
     }
-    std::size_t removed = size - write;
-    size = write;
-    return removed;
+    while (i < na) {
+        result[k] = a[i];
+        i++;
+        k++;
+    }
+    while (j < nb) {
+        result[k] = b[j];
+        j++;
+        k++;
+    }
+    return result;
 }

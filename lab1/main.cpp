@@ -29,12 +29,32 @@ bool read_size(std::size_t& value) {
     }
 }
 
+bool read_array(int*& arr, std::size_t& size) {
+    std::cout << "Размер: ";
+    std::size_t n = 0;
+    if (!read_size(n)) {
+        return false;
+    }
+    array_delete(arr);
+    arr = array_create(n);
+    size = n;
+    if (n > 0) {
+        std::cout << "Введите " << n << " чисел: ";
+    }
+    for (std::size_t i = 0; i < n; i++) {
+        if (!read_int(arr[i])) {
+            return false;
+        }
+    }
+    return true;
+}
+
 void print_menu() {
     std::cout << std::endl;
     std::cout << "1. Создать массив        2. Напечатать" << std::endl;
     std::cout << "3. Вставить элемент      4. Удалить элемент" << std::endl;
-    std::cout << "5. Изменить размер       6. Сортировка и бинарный поиск" << std::endl;
-    std::cout << "7. Алгоритм варианта (gnome sort + удалить все вхождения)" << std::endl;
+    std::cout << "5. Изменить размер       6. Бинарный поиск" << std::endl;
+    std::cout << "7. Алгоритм варианта (слияние двух отсортированных массивов)" << std::endl;
     std::cout << "0. Выход" << std::endl;
     std::cout << "> ";
 }
@@ -53,21 +73,8 @@ int main() {
         if (choice == 0) {
             break;
         } else if (choice == 1) {
-            std::cout << "Размер: ";
-            std::size_t n = 0;
-            if (!read_size(n)) {
+            if (!read_array(arr, size)) {
                 break;
-            }
-            array_delete(arr);
-            arr = array_create(n);
-            size = n;
-            if (n > 0) {
-                std::cout << "Введите " << n << " чисел: ";
-            }
-            for (std::size_t i = 0; i < n; i++) {
-                if (!read_int(arr[i])) {
-                    break;
-                }
             }
             array_print(arr, size);
         } else if (choice == 2) {
@@ -115,9 +122,10 @@ int main() {
             size = new_size;
             array_print(arr, size);
         } else if (choice == 6) {
-            array_gnome_sort(arr, size);
-            std::cout << "После сортировки: ";
-            array_print(arr, size);
+            if (!array_is_sorted(arr, size)) {
+                std::cout << "Массив не отсортирован, бинарный поиск невозможен" << std::endl;
+                continue;
+            }
             std::cout << "Что ищем: ";
             int target = 0;
             if (!read_int(target)) {
@@ -130,17 +138,35 @@ int main() {
                 std::cout << "Не найдено" << std::endl;
             }
         } else if (choice == 7) {
-            array_gnome_sort(arr, size);
-            std::cout << "После сортировки: ";
+            if (!array_is_sorted(arr, size)) {
+                std::cout << "Текущий массив a не отсортирован" << std::endl;
+                continue;
+            }
+            std::cout << "Массив a: ";
             array_print(arr, size);
-            std::cout << "Какое значение удалить: ";
-            int value = 0;
-            if (!read_int(value)) {
+            std::cout << "Введите отсортированный массив b" << std::endl;
+            int* b = nullptr;
+            std::size_t nb = 0;
+            if (!read_array(b, nb)) {
+                array_delete(b);
                 break;
             }
-            std::size_t removed = array_remove_all(arr, size, value);
-            std::cout << "Удалено элементов: " << removed << std::endl;
-            array_print(arr, size);
+            if (!array_is_sorted(b, nb)) {
+                std::cout << "Массив b не отсортирован" << std::endl;
+                array_delete(b);
+                continue;
+            }
+            std::size_t out_size = 0;
+            int* merged = array_merge(arr, size, b, nb, out_size);
+            std::cout << "Массив b: ";
+            array_print(b, nb);
+            std::cout << "Результат слияния: ";
+            array_print(merged, out_size);
+            array_delete(b);
+            array_delete(arr);
+            arr = merged;
+            size = out_size;
+            std::cout << "Результат стал текущим массивом" << std::endl;
         } else {
             std::cout << "Нет такого пункта" << std::endl;
         }
