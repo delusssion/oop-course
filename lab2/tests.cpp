@@ -1,135 +1,160 @@
 #include <gtest/gtest.h>
 #include <sstream>
+#include <stdexcept>
 #include <utility>
-#include "my_string.h"
+#include "matrix.h"
 
-TEST(StringBasic, DefaultIsEmpty) {
-    String s;
-    EXPECT_TRUE(s.empty());
-    EXPECT_EQ(s.size(), 0u);
-    EXPECT_EQ(s.capacity(), 1u);
-    EXPECT_STREQ(s.c_str(), "");
+Matrix make_2x2(double a, double b, double c, double d) {
+    Matrix m(2, 2);
+    m.set(0, 0, a);
+    m.set(0, 1, b);
+    m.set(1, 0, c);
+    m.set(1, 1, d);
+    return m;
 }
 
-TEST(StringBasic, FromCString) {
-    String s("Hello");
-    EXPECT_EQ(s.size(), 5u);
-    EXPECT_STREQ(s.c_str(), "Hello");
-    EXPECT_EQ(s[1], 'e');
+TEST(MatrixBasic, DefaultIsEmpty) {
+    Matrix m;
+    EXPECT_TRUE(m.empty());
+    EXPECT_EQ(m.rows(), 0u);
+    EXPECT_EQ(m.cols(), 0u);
 }
 
-TEST(StringBasic, CopyIsDeep) {
-    String a("abc");
-    String b(a);
-    b[0] = 'x';
-    EXPECT_STREQ(a.c_str(), "abc");
-    EXPECT_STREQ(b.c_str(), "xbc");
+TEST(MatrixBasic, ConstructorFillsValue) {
+    Matrix m(2, 3, 7.5);
+    EXPECT_EQ(m.rows(), 2u);
+    EXPECT_EQ(m.cols(), 3u);
+    for (std::size_t r = 0; r < 2; r++) {
+        for (std::size_t c = 0; c < 3; c++) {
+            EXPECT_DOUBLE_EQ(m.get(r, c), 7.5);
+        }
+    }
 }
 
-TEST(StringBasic, MoveLeavesSourceEmpty) {
-    String a("Hello");
-    String b(std::move(a));
-    EXPECT_STREQ(b.c_str(), "Hello");
-    EXPECT_EQ(a.size(), 0u);
-    EXPECT_STREQ(a.c_str(), "");
-    a.append("ok");
-    EXPECT_STREQ(a.c_str(), "ok");
+TEST(MatrixBasic, ZeroSizeGivesEmpty) {
+    Matrix m(0, 5);
+    EXPECT_TRUE(m.empty());
+    EXPECT_EQ(m.cols(), 0u);
 }
 
-TEST(StringBasic, CopyAssignment) {
-    String a("first");
-    String b("second");
-    a = b;
-    EXPECT_STREQ(a.c_str(), "second");
-    b[0] = 'S';
-    EXPECT_STREQ(a.c_str(), "second");
+TEST(MatrixBasic, SetAndGet) {
+    Matrix m(2, 2);
+    m.set(1, 0, 3.0);
+    EXPECT_DOUBLE_EQ(m.get(1, 0), 3.0);
+    EXPECT_DOUBLE_EQ(m.get(0, 1), 0.0);
 }
 
-TEST(StringBasic, MoveAssignment) {
-    String a("first");
-    String b("second");
-    a = std::move(b);
-    EXPECT_STREQ(a.c_str(), "second");
-    EXPECT_TRUE(b.empty());
+TEST(MatrixBasic, OutOfRangeThrows) {
+    Matrix m(2, 2);
+    EXPECT_THROW(m.get(2, 0), std::out_of_range);
+    EXPECT_THROW(m.set(0, 2, 1.0), std::out_of_range);
 }
 
-TEST(StringBasic, SelfAssignment) {
-    String a("same");
-    String& ref = a;
+TEST(MatrixRuleOfFive, CopyIsDeep) {
+    Matrix a(2, 2, 1.0);
+    Matrix b(a);
+    b.set(0, 0, 9.0);
+    EXPECT_DOUBLE_EQ(a.get(0, 0), 1.0);
+    EXPECT_DOUBLE_EQ(b.get(0, 0), 9.0);
+}
+
+TEST(MatrixRuleOfFive, MoveLeavesSourceEmpty) {
+    Matrix a(2, 2, 4.0);
+    Matrix b(std::move(a));
+    EXPECT_TRUE(a.empty());
+    EXPECT_EQ(b.rows(), 2u);
+    EXPECT_DOUBLE_EQ(b.get(1, 1), 4.0);
+}
+
+TEST(MatrixRuleOfFive, CopyAssignment) {
+    Matrix a(1, 2, 3.0);
+    Matrix b(3, 3, 0.0);
+    b = a;
+    EXPECT_EQ(b.rows(), 1u);
+    EXPECT_EQ(b.cols(), 2u);
+    b.set(0, 0, 8.0);
+    EXPECT_DOUBLE_EQ(a.get(0, 0), 3.0);
+}
+
+TEST(MatrixRuleOfFive, MoveAssignment) {
+    Matrix a(2, 2, 5.0);
+    Matrix b;
+    b = std::move(a);
+    EXPECT_TRUE(a.empty());
+    EXPECT_DOUBLE_EQ(b.get(0, 1), 5.0);
+}
+
+TEST(MatrixRuleOfFive, SelfAssignment) {
+    Matrix a = make_2x2(1, 2, 3, 4);
+    Matrix& ref = a;
     a = ref;
-    EXPECT_STREQ(a.c_str(), "same");
+    EXPECT_EQ(a.rows(), 2u);
+    EXPECT_DOUBLE_EQ(a.get(1, 1), 4.0);
 }
 
-TEST(StringBasic, PushBackDoublesCapacity) {
-    String s;
-    s.push_back('a');
-    EXPECT_EQ(s.capacity(), 1u);
-    s.push_back('b');
-    EXPECT_EQ(s.capacity(), 2u);
-    s.push_back('c');
-    EXPECT_EQ(s.capacity(), 4u);
-    EXPECT_STREQ(s.c_str(), "abc");
+TEST(MatrixOps, AddFromExample) {
+    Matrix s(2, 2, 1.0);
+    s.add(Matrix(2, 2, 2.0));
+    EXPECT_DOUBLE_EQ(s.get(0, 0), 3.0);
+    EXPECT_DOUBLE_EQ(s.get(1, 1), 3.0);
 }
 
-TEST(StringBasic, AppendAndFind) {
-    String s("Hello");
-    s.append(", World!");
-    EXPECT_STREQ(s.c_str(), "Hello, World!");
-    EXPECT_EQ(s.find("World"), 7u);
-    EXPECT_EQ(s.find("xyz"), String::npos);
+TEST(MatrixOps, AddWrongSizeThrows) {
+    Matrix a(2, 2);
+    EXPECT_THROW(a.add(Matrix(2, 3)), std::invalid_argument);
 }
 
-TEST(StringBasic, AppendEmptyAndSelf) {
-    String s("ab");
-    String empty;
-    s.append(empty);
-    EXPECT_STREQ(s.c_str(), "ab");
-    s.append(s);
-    EXPECT_STREQ(s.c_str(), "abab");
+TEST(MatrixOps, MulFromExample) {
+    Matrix m(2, 2, 1.0);
+    m.mul(Matrix(2, 2, 2.0));
+    EXPECT_DOUBLE_EQ(m.get(0, 0), 4.0);
+    EXPECT_DOUBLE_EQ(m.get(1, 0), 4.0);
 }
 
-TEST(StringBasic, PrintToStream) {
-    String s("text");
+TEST(MatrixOps, MulRectangular) {
+    Matrix a(2, 3, 1.0);
+    Matrix b(3, 1, 2.0);
+    a.mul(b);
+    EXPECT_EQ(a.rows(), 2u);
+    EXPECT_EQ(a.cols(), 1u);
+    EXPECT_DOUBLE_EQ(a.get(1, 0), 6.0);
+    EXPECT_THROW(b.mul(Matrix(2, 2)), std::invalid_argument);
+}
+
+TEST(MatrixOps, MulBySelf) {
+    Matrix a = make_2x2(1, 2, 3, 4);
+    a.mul(a);
+    EXPECT_DOUBLE_EQ(a.get(0, 0), 7.0);
+    EXPECT_DOUBLE_EQ(a.get(0, 1), 10.0);
+    EXPECT_DOUBLE_EQ(a.get(1, 0), 15.0);
+    EXPECT_DOUBLE_EQ(a.get(1, 1), 22.0);
+}
+
+TEST(MatrixOps, Print) {
+    Matrix a = make_2x2(1, 2, 3, 4);
     std::ostringstream out;
-    s.print(out);
-    out << " " << s;
-    EXPECT_EQ(out.str(), "text text");
+    a.print(out);
+    EXPECT_EQ(out.str(), "[1, 2]\n[3, 4]\n");
 }
 
-TEST(Rle, CompressExample) {
-    String s("AAABCC");
-    String packed = s.rle_compress();
-    EXPECT_STREQ(packed.c_str(), "A3B1C2");
-    EXPECT_STREQ(s.c_str(), "AAABCC");
+TEST(MatrixTrace, ExampleFromTask) {
+    Matrix a = make_2x2(1, 2, 3, 4);
+    EXPECT_DOUBLE_EQ(a.trace(), 5.0);
 }
 
-TEST(Rle, DecompressExample) {
-    String packed("A3B1C2");
-    packed.rle_decompress();
-    EXPECT_STREQ(packed.c_str(), "AAABCC");
+TEST(MatrixTrace, BiggerAndSingle) {
+    Matrix a(3, 3, 2.0);
+    a.set(1, 1, -1.5);
+    EXPECT_DOUBLE_EQ(a.trace(), 2.5);
+    EXPECT_DOUBLE_EQ(Matrix(1, 1, 7.0).trace(), 7.0);
 }
 
-TEST(Rle, RoundTrip) {
-    String s("aaaaabbbcddddddddddddx");
-    String packed = s.rle_compress();
-    EXPECT_STREQ(packed.c_str(), "a5b3c1d12x1");
-    packed.rle_decompress();
-    EXPECT_TRUE(packed == s);
+TEST(MatrixTrace, EmptyIsZero) {
+    Matrix a;
+    EXPECT_DOUBLE_EQ(a.trace(), 0.0);
 }
 
-TEST(Rle, EmptyAndSingle) {
-    String empty;
-    String packed = empty.rle_compress();
-    EXPECT_TRUE(packed.empty());
-    packed.rle_decompress();
-    EXPECT_TRUE(packed.empty());
-
-    String one("z");
-    EXPECT_STREQ(one.rle_compress().c_str(), "z1");
-}
-
-TEST(Rle, DecompressWithoutCount) {
-    String s("AB2");
-    s.rle_decompress();
-    EXPECT_STREQ(s.c_str(), "ABB");
+TEST(MatrixTrace, NotSquareThrows) {
+    Matrix a(2, 3, 1.0);
+    EXPECT_THROW(a.trace(), std::invalid_argument);
 }

@@ -1,36 +1,45 @@
 #include <iostream>
+#include <stdexcept>
 #include <utility>
-#include "my_string.h"
+#include "matrix.h"
 
 int main() {
-    String s1;
-    String s2("Hello");
-    String s3(s2);
-    String s4(std::move(s3));
+    Matrix a(2, 2, 1.0);
+    Matrix b(2, 2, 2.0);
 
-    s1 = s2;
-    s1.append(", World!");
-    s1.print(std::cout);
-    std::cout << std::endl;
+    Matrix s(a);
+    s.add(b);
+    std::cout << "a + b:" << std::endl;
+    s.print(std::cout);
 
-    std::size_t pos = s1.find("World");
-    std::cout << pos << std::endl;
+    Matrix m(a);
+    m.mul(b);
+    std::cout << "a * b:" << std::endl;
+    m.print(std::cout);
 
-    String text("AAABCC");
-    String packed = text.rle_compress();
-    std::cout << text << " -> " << packed << std::endl;
+    a.set(0, 0, 5.0);
+    std::cout << "a после set(0, 0, 5):" << std::endl;
+    a.print(std::cout);
+    std::cout << a.rows() << "x" << a.cols() << std::endl;
 
-    packed.rle_decompress();
-    std::cout << "decompress -> " << packed << std::endl;
+    Matrix t(2, 2);
+    t.set(0, 0, 1.0);
+    t.set(0, 1, 2.0);
+    t.set(1, 0, 3.0);
+    t.set(1, 1, 4.0);
+    std::cout << "t:" << std::endl;
+    t.print(std::cout);
+    std::cout << "trace(t) = " << t.trace() << std::endl;
 
-    std::cout << "Введите строку для сжатия: ";
-    char buffer[256];
-    if (std::cin.getline(buffer, 256)) {
-        String input(buffer);
-        String compressed = input.rle_compress();
-        std::cout << "Сжато: " << compressed << std::endl;
-        compressed.rle_decompress();
-        std::cout << "Восстановлено: " << compressed << std::endl;
+    Matrix moved(std::move(t));
+    std::cout << "После перемещения t пустая: " << t.empty()
+              << ", trace(moved) = " << moved.trace() << std::endl;
+
+    Matrix rect(2, 3, 1.0);
+    try {
+        rect.trace();
+    } catch (const std::invalid_argument& e) {
+        std::cout << "Ошибка: " << e.what() << std::endl;
     }
     return 0;
 }

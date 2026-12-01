@@ -6,10 +6,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_compile_options(-Wall -Wextra -Wpedantic)
 
-add_library(my_string my_string.cpp)
+add_library(matrix matrix.cpp)
 
 add_executable(lab2 main.cpp)
-target_link_libraries(lab2 my_string)
+target_link_libraries(lab2 matrix)
 
 include(FetchContent)
 FetchContent_Declare(
@@ -21,7 +21,7 @@ FetchContent_MakeAvailable(googletest)
 
 enable_testing()
 add_executable(lab2_tests tests.cpp)
-target_link_libraries(lab2_tests my_string GTest::gtest_main)
+target_link_libraries(lab2_tests matrix GTest::gtest_main)
 
 include(GoogleTest)
 gtest_discover_tests(lab2_tests)
